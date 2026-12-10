@@ -1,0 +1,874 @@
+```html
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OctaCrypt – Native Cross-Chain Swaps</title>
+  <meta name="description" content="Native Cross-Chain Swaps direkt von Wallet zu Wallet über THORChain & Maya Protocol – ohne Registrierung." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       Design Tokens & Theme Variables
+       ========================================= */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --accent-start: #23dcc8;
+      --accent-end: #00e5a0;
+      --accent-gradient: linear-gradient(135deg, #23dcc8 0%, #00e5a0 100%);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dark Mode (Default) */
+    [data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-card: #0f1624;
+      --bg-card-elevated: #162033;
+      --bg-input: #0a101d;
+      --bg-pill: rgba(255, 255, 255, 0.05);
+      --bg-pill-hover: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --shadow-card: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+      --glow-hero: radial-gradient(640px circle at 50% -10%, rgba(0, 229, 160, 0.12), transparent 65%);
+      --accent-soft-bg: rgba(0, 229, 160, 0.12);
+      --accent-soft-border: rgba(0, 229, 160, 0.36);
+      --accent-text: #00e5a0;
+    }
+
+    /* Light Mode */
+    [data-theme="light"] {
+      --bg-page: #f4f7fa;
+      --bg-card: #ffffff;
+      --bg-card-elevated: #f8fafc;
+      --bg-input: #f1f5f9;
+      --bg-pill: #f1f5f9;
+      --bg-pill-hover: #e2e8f0;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-card: 0 18px 40px -22px rgba(15, 23, 42, 0.16);
+      --glow-hero: radial-gradient(640px circle at 50% -10%, rgba(0, 229, 160, 0.15), transparent 65%);
+      --accent-soft-bg: rgba(0, 196, 140, 0.1);
+      --accent-soft-border: rgba(0, 180, 130, 0.38);
+      --accent-text: #059669;
+    }
+
+    /* =========================================
+       Base Reset & Layout
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: var(--glow-hero);
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* =========================================
+       Sticky Header (Mobile-Safe Spacing)
+       ========================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg-page) 84%, transparent);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-end);
+      box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.2);
+      flex-shrink: 0;
+      animation: pulseDot 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.92); }
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-pill-hover);
+      border-color: var(--border-strong);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.94);
+    }
+
+    .theme-toggle svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* =========================================
+       Main Content & Compact Hero
+       ========================================= */
+    main {
+      flex: 1;
+      padding: 20px 0 44px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto 16px;
+      padding: 0 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.4rem, 4.8vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: clamp(0.86rem, 2.8vw, 0.96rem);
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================
+       Swap Card & Controls
+       ========================================= */
+    .swap-shell {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .swap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    /* Mode Switcher */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border-color: var(--accent-soft-border);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-badge {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .mode-btn.active .mode-badge {
+      background: var(--accent-end);
+    }
+
+    /* Horizontal Scrollable Quick-Pair Chips */
+    .pair-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .pair-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pair-pill {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition);
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .pair-pill:hover {
+      background: var(--bg-pill-hover);
+      color: var(--text-primary);
+    }
+
+    .pair-pill.active {
+      background: var(--accent-soft-bg);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-text);
+    }
+
+    /* Widget Container */
+    .widget-stage {
+      width: 100%;
+      min-height: 380px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    #swap {
+      width: 100%;
+      max-width: 100%;
+      min-height: 380px;
+    }
+
+    #swap iframe {
+      width: 100% !important;
+      max-width: 100% !important;
+      border: none;
+      display: block;
+    }
+
+    /* Loading & Fallback State inside #swap */
+    .widget-status-box {
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 24px 16px;
+      background: var(--bg-card-elevated);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border-strong);
+      border-top-color: var(--accent-end);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-retry {
+      appearance: none;
+      border: 1px solid var(--accent-soft-border);
+      background: var(--accent-soft-bg);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    /* =========================================
+       Feature Cards
+       ========================================= */
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 26px;
+      padding: 0 4px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color var(--transition);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft-bg);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .feature-card h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================
+       Minimal Footer
+       ========================================= */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 20px 0 26px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =========================================
+       Responsive Breakpoints
+       ========================================= */
+    @media (min-width: 640px) {
+      main {
+        padding: 28px 0 56px;
+      }
+
+      .swap-card {
+        padding: 18px;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 34px;
+        padding: 0;
+      }
+    }
+
+    /* CRITICAL MOBILE FIX (<= 480px): Prevent widget & header clipping */
+    @media (max-width: 480px) {
+      .site-header .container {
+        padding: 0 10px;
+      }
+
+      main .container {
+        padding: 0 6px;
+      }
+
+      .swap-card {
+        padding: 10px 2px 6px;
+        border-radius: 18px;
+      }
+
+      .mode-switcher,
+      .pair-row {
+        margin-left: 8px;
+        margin-right: 8px;
+      }
+
+      .brand {
+        font-size: 0.96rem;
+        gap: 6px;
+      }
+
+      .brand-icon {
+        width: 26px;
+        height: 26px;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .status-pill {
+        padding: 5px 8px;
+        font-size: 0.7rem;
+        gap: 5px;
+      }
+
+      .theme-toggle {
+        width: 34px;
+        height: 34px;
+      }
+
+      .mode-btn {
+        font-size: 0.74rem;
+        padding: 9px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="OctaCrypt Startseite">
+        <!-- Hexagonal Emerald Logo -->
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="octaHexGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#23dcc8" />
+              <stop offset="100%" stop-color="#00e5a0" />
+            </linearGradient>
+          </defs>
+          <polygon points="18,2.5 31.5,10.25 31.5,25.75 18,33.5 4.5,25.75 4.5,10.25" stroke="url(#octaHexGrad)" stroke-width="2.4" fill="rgba(0, 229, 160, 0.08)" />
+          <polygon points="18,9.5 25.5,18 18,26.5 10.5,18" fill="url(#octaHexGrad)" />
+        </svg>
+        <span>OctaCrypt</span>
+      </a>
+
+      <div class="header-actions">
+        <div class="status-pill" id="statusPill" title="Aktives Swap-Routing">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">THORChain &amp; Maya</span>
+        </div>
+
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Farbschema wechseln" title="Dark / Light Mode umschalten">
+          <!-- Icon wird per JS gesetzt -->
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main>
+    <div class="container">
+      <!-- Compact Hero -->
+      <section class="hero">
+        <h1>Native Cross-Chain Swaps</h1>
+        <p>Direkt von Wallet zu Wallet über THORChain &amp; Maya Protocol – ohne Registrierung.</p>
+      </section>
+
+      <!-- Swap Interface -->
+      <section class="swap-shell" aria-label="Swap-Interface">
+        <div class="swap-card">
+          <!-- Mode Switcher -->
+          <div class="mode-switcher" role="tablist" aria-label="Swap-Modus wählen">
+            <button
+              type="button"
+              class="mode-btn active"
+              id="modeStandard"
+              role="tab"
+              aria-selected="true"
+              data-private="false"
+            >
+              <span class="mode-badge" aria-hidden="true"></span>
+              <span>Standard (THOR / Maya)</span>
+            </button>
+            <button
+              type="button"
+              class="mode-btn"
+              id="modePrivate"
+              role="tab"
+              aria-selected="false"
+              data-private="true"
+            >
+              <span class="mode-badge" aria-hidden="true"></span>
+              <span>Private Mode</span>
+            </button>
+          </div>
+
+          <!-- Horizontal Scrollable Quick-Pair Chips -->
+          <div class="pair-row" role="group" aria-label="Schnellauswahl Coin-Paare">
+            <button type="button" class="pair-pill active" data-sell="BTC.BTC" data-buy="ETH.ETH">BTC → ETH</button>
+            <button type="button" class="pair-pill" data-sell="ETH.ETH" data-buy="BTC.BTC">ETH → BTC</button>
+            <button type="button" class="pair-pill" data-sell="BTC.BTC" data-buy="ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48">BTC → USDC</button>
+            <button type="button" class="pair-pill" data-sell="LTC.LTC" data-buy="BTC.BTC">LTC → BTC</button>
+            <button type="button" class="pair-pill" data-sell="BCH.BCH" data-buy="BTC.BTC">BCH → BTC</button>
+            <button type="button" class="pair-pill" data-sell="BTC.BTC" data-buy="THOR.RUNE">BTC → RUNE</button>
+          </div>
+
+          <!-- Widget Mount Container -->
+          <div class="widget-stage">
+            <div id="swap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Clean Feature Cards -->
+      <section class="features-grid" aria-label="Vorteile von OctaCrypt">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </div>
+          <h3>Native L1 Swaps</h3>
+          <p>Echte Coins (BTC, ETH, LTC, BCH u. v. m.) ohne Wrapped Tokens über THORChain &amp; Maya Protocol.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h3>100 % Non-Custodial</h3>
+          <p>Kein Konto, kein Login, keine Verwahrung – du behältst jederzeit die volle Kontrolle über deine Coins.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3>Optionaler Private Mode</h3>
+          <p>Ein Klick schaltet auf den Private-Tab (Houdini Swap) um, direkt im selben Interface.</p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      OctaCrypt · Powered by THORChain &amp; Maya Protocol
+    </div>
+  </footer>
+
+  <!-- Official THORChain Swap Widget Script -->
+  <script src="https://swap.thorchain.org/widget.js"></script>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      const API_KEY = '602101d560c0a7f88325fbfaa72df68686aa0bd03c4af68abf093bf956004973';
+
+      const state = {
+        theme: localStorage.getItem('octacrypt_theme') || 'dark',
+        isPrivate: false,
+        sellAsset: 'BTC.BTC',
+        buyAsset: 'ETH.ETH'
+      };
+
+      const swapContainer = document.getElementById('swap');
+      const themeToggleBtn = document.getElementById('themeToggle');
+      const statusText = document.getElementById('statusText');
+      const modeButtons = document.querySelectorAll('.mode-btn');
+      const pairButtons = document.querySelectorAll('.pair-pill');
+
+      /* =========================================
+         Theme Handling (Live Sync without Reload)
+         ========================================= */
+      const SUN_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="5"></circle>' +
+        '<line x1="12" y1="1" x2="12" y2="3"></line>' +
+        '<line x1="12" y1="21" x2="12" y2="23"></line>' +
+        '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>' +
+        '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>' +
+        '<line x1="1" y1="12" x2="3" y2="12"></line>' +
+        '<line x1="21" y1="12" x2="23" y2="12"></line>' +
+        '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>' +
+        '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>' +
+        '</svg>';
+
+      const MOON_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+        '</svg>';
+
+      function applyTheme(theme, syncWidget) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        localStorage.setItem('octacrypt_theme', state.theme);
+        themeToggleBtn.innerHTML = state.theme === 'dark' ? SUN_ICON : MOON_ICON;
+
+        if (syncWidget && window.ThorchainWidget && typeof window.ThorchainWidget.setTheme === 'function') {
+          try {
+            window.ThorchainWidget.setTheme(state.theme);
+          } catch (err) {
+            console.warn('ThorchainWidget.setTheme Fehler:', err);
+          }
+        }
+      }
+
+      themeToggleBtn.addEventListener('click', function () {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+      });
+
+      /* =========================================
+         THORChain Widget Mount with Retry
+         ========================================= */
+      let retryTimer = null;
+
+      function mountWidget(attempt) {
+        const currentAttempt = typeof attempt === 'number' ? attempt : 0;
+
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+
+        if (!window.ThorchainWidget || typeof window.ThorchainWidget.init !== 'function') {
+          if (currentAttempt === 0) {
+            swapContainer.innerHTML =
+              '<div class="widget-status-box">' +
+                '<div class="spinner" aria-hidden="true"></div>' +
+                '<div>THORChain Widget wird geladen…</div>' +
+              '</div>';
+          }
+
+          if (currentAttempt < 20) {
+            retryTimer = setTimeout(function () {
+              mountWidget(currentAttempt + 1);
+            }, 300);
+          } else {
+            swapContainer.innerHTML =
+              '<div class="widget-status-box">' +
+                '<div><strong>Widget konnte nicht geladen werden.</strong></div>' +
+                '<div>Bitte prüfe deine Verbindung oder deaktiviere ggf. einen Blocker für <code>swap.thorchain.org</code>.</div>' +
+                '<button type="button" class="btn-retry" id="retryWidgetBtn">Erneut versuchen</button>' +
+              '</div>';
+            const retryBtn = document.getElementById('retryWidgetBtn');
+            if (retryBtn) {
+              retryBtn.addEventListener('click', function () {
+                mountWidget(0);
+              });
+            }
+          }
+          return;
+        }
+
+        swapContainer.innerHTML = '';
+        try {
+          window.ThorchainWidget.init({
+            apiKey: API_KEY,
+            type: 'static',
+            container: '#swap',
+            sellAsset: state.sellAsset,
+            buyAsset: state.buyAsset,
+            private: state.isPrivate,
+            theme: state.theme
+          });
+        } catch (err) {
+          console.error('Fehler beim Initialisieren des THORChain Widgets:', err);
+          swapContainer.innerHTML =
+            '<div class="widget-status-box">' +
+              '<div><strong>Initialisierung fehlgeschlagen.</strong></div>' +
+              '<button type="button" class="btn-retry" id="retryWidgetBtn">Erneut versuchen</button>' +
+            '</div>';
+          const retryBtn = document.getElementById('retryWidgetBtn');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', function () {
+              mountWidget(0);
+            });
+          }
+        }
+      }
+
+      /* =========================================
+         Mode Switcher & Quick-Pair Chips
+         ========================================= */
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const nextPrivate = btn.getAttribute('data-private') === 'true';
+          if (state.isPrivate === nextPrivate) return;
+
+          state.isPrivate = nextPrivate;
+          statusText.textContent = state.isPrivate ? 'Private (Houdini)' : 'THORChain & Maya';
+
+          modeButtons.forEach(function (b) {
+            const isActive = b === btn;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+
+          mountWidget(0);
+        });
+      });
+
+      pairButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const sell = btn.getAttribute('data-sell');
+          const buy = btn.getAttribute('data-buy');
+          if (state.sellAsset === sell && state.buyAsset === buy) return;
+
+          state.sellAsset = sell;
+          state.buyAsset = buy;
+
+          pairButtons.forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+
+          mountWidget(0);
+        });
+      });
+
+      /* =========================================
+         Boot
+         ========================================= */
+      applyTheme(state.theme, false);
+      mountWidget(0);
+    })();
+  </script>
+</body>
+</html>
+```
